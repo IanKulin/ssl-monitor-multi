@@ -13,7 +13,10 @@
     "lint": "eslint . --fix",
     "format": "prettier --write .",
     "test:unit": "node --test 'tests/unit/**/*.test.ts'",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "docker:build": "docker build --platform linux/amd64 -t ghcr.io/iankulin/ssl-monitor-multi:$npm_package_version -t ghcr.io/iankulin/ssl-monitor-multi:latest .",
+    "docker:push": "docker push ghcr.io/iankulin/ssl-monitor-multi:$npm_package_version && docker push ghcr.io/iankulin/ssl-monitor-multi:latest",
+    "fixtures": "node scripts/make-fixtures.ts"
   },
   "dependencies": {
     "@iankulin/logger": "^1.2.0",

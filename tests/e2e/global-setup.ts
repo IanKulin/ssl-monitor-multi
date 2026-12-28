@@ -29,7 +29,13 @@ export default async function globalSetup(): Promise<void> {
   const tlsFixtures = await startTlsFixtures(
     path.join(ROOT, "tests", "fixtures", "tls"),
   );
-  await startNtfyStub(tlsFixtures.dir, NTFY_HTTPS_PORT, NTFY_CONTROL_PORT);
+  const ntfy = await startNtfyStub(
+    tlsFixtures.dir,
+    NTFY_HTTPS_PORT,
+    NTFY_CONTROL_PORT,
+  );
+  // Teardown runs in this same process and checks the logs against what the stubs captured.
+  (globalThis as { __stubs?: unknown }).__stubs = { postmark, ntfy };
   process.env.TEST_HOST_MAP = JSON.stringify({
     ...tlsFixtures.hostMap,
     [NTFY_HOST]: `127.0.0.1:${NTFY_HTTPS_PORT}`,

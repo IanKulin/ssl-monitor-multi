@@ -125,7 +125,7 @@ nav a {
   text-decoration: none;
 }
 
-nav a[aria-current='page'] {
+nav a[aria-current="page"] {
   font-weight: 700;
   text-decoration: underline;
 }
@@ -211,11 +211,11 @@ label.inline {
   font-weight: 400;
 }
 
-input[type='text'],
-input[type='email'],
-input[type='password'],
-input[type='number'],
-input[type='url'] {
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="url"] {
   font: inherit;
   padding: var(--spacing-sm);
   border: 1px solid var(--color-border);
