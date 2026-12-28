@@ -1,4 +1,47 @@
 <%- include('partials/layout-top') %>
 <h1>Results</h1>
-<p class="muted">Results are coming soon.</p>
+<p class="last-scan">Last full scan: <%= lastScan ?? 'never scanned' %></p>
+
+<% if (checking) { %>
+  <div class="banner checking-banner" role="status">Checking… this page refreshes automatically.</div>
+<% } %>
+
+<form class="scan-form actions" method="post" action="/scan">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <button type="submit"<% if (checking || cooldownUntil) { %> disabled<% } %>>Scan now</button>
+  <% if (cooldownUntil) { %><span class="muted cooldown">Next scan available after <%= cooldownUntil %></span><% } %>
+</form>
+
+<% if (rows.length === 0) { %>
+  <p class="muted">No enabled sites. <a href="/sites">Add a site</a> to start monitoring.</p>
+<% } else { %>
+<div class="table-wrap">
+<table class="results-table">
+  <thead>
+    <tr><th><span class="visually-hidden">Status</span></th><th>Name</th><th>Hostname</th><th>Days left</th><th>Expiry</th><th>Key</th><th>Last checked</th><th>Problem</th></tr>
+  </thead>
+  <tbody>
+  <% for (const r of rows) { %>
+    <tr class="status-<%= r.colour %>" data-hostname="<%= r.hostname %>" data-colour="<%= r.colour %>">
+      <td><span class="status-dot" title="<%= r.colour %>"></span></td>
+      <td><%= r.name %></td>
+      <td><%= r.hostname %></td>
+      <% if (r.colour === 'pending') { %>
+        <td colspan="5" class="muted">pending first check</td>
+      <% } else if (r.error) { %>
+        <td></td><td></td><td></td><td class="checked-at"><%= r.checked %></td><td class="problem"><%= r.error %></td>
+      <% } else { %>
+        <td class="days-left"><%= r.days_left %></td>
+        <td><%= r.expiry %></td>
+        <td><%= r.key_type %></td>
+        <td class="checked-at"><%= r.checked %></td>
+        <td class="problem"><% if (r.chain_valid === 0) { %><span class="badge"><%= r.chain_error %></span><% } %></td>
+      <% } %>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+<p class="hint">Warning below <%= thresholds.warning_days %> days, critical below <%= thresholds.critical_days %> days or when the certificate doesn't validate.</p>
+<% } %>
 <%- include('partials/layout-bottom') %>

@@ -13,7 +13,9 @@ import {
 } from "./db.ts";
 import { createApp } from "./app.ts";
 import { createSystemMailer } from "./mail/system.ts";
-import { noopQueue } from "./scan/queue.ts";
+import { WorkQueue } from "./scan/queue.ts";
+import { Scheduler } from "./scan/scheduler.ts";
+import { checkCertificate } from "./scan/checkCertificate.ts";
 
 function closeDbsSafely(): void {
   try {
@@ -74,10 +76,22 @@ const housekeepingTimer = setInterval(
 
 const sessionStore = new SqliteSessionStore(SESSION_MAX_AGE_MS);
 const mailer = createSystemMailer(config);
-const app = createApp(config, { sessionStore, mailer, queue: noopQueue });
+const queue = new WorkQueue({
+  concurrency: config.scanConcurrency,
+  checkFn: (hostname) => checkCertificate(hostname, { safe: config }),
+  // Replaced by real notification processing in Stage 10.
+  processNotifications: (userId) =>
+    logger.debug(`processNotifications(${userId})`),
+});
+const scheduler = new Scheduler({
+  queue,
+  intervalHours: config.scanIntervalHours,
+});
+const app = createApp(config, { sessionStore, mailer, queue });
 
 const server = app.listen(config.port, () => {
   logger.info(`Listening on port ${config.port}`);
+  scheduler.start();
 });
 
 server.on("error", (err: NodeJS.ErrnoException) => {
@@ -99,6 +113,10 @@ function shutdown(signal: string): void {
 
   clearInterval(housekeepingTimer);
   sessionStore.close();
+  // Stop scheduling, drop queued checks, let running ones finish (§10).
+  scheduler.stop();
+  queue.stop();
+  const drained = queue.drain(SHUTDOWN_TIMEOUT_MS - 1000);
 
   setTimeout(() => {
     logger.error("Shutdown timed out, forcing exit");
@@ -107,6 +125,7 @@ function shutdown(signal: string): void {
   }, SHUTDOWN_TIMEOUT_MS).unref();
 
   server.close(async () => {
+    await drained;
     await mailer.idle();
     closeDbs();
     logger.info("Shutdown complete");
