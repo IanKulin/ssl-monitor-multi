@@ -1,0 +1,11 @@
+<%- include('partials/layout-top') %>
+<section class="card narrow">
+  <h1>Delete site</h1>
+  <p>Delete <strong><%= site.name %></strong> (<%= site.hostname %>) and its results?</p>
+  <form class="delete-site-form actions" method="post" action="/sites/<%= site.id %>/delete">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="danger">Delete</button>
+    <a href="/sites">Cancel</a>
+  </form>
+</section>
+<%- include('partials/layout-bottom') %>

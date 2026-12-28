@@ -1,0 +1,17 @@
+<%- include('partials/layout-top') %>
+<section class="card narrow">
+  <h1>Edit site</h1>
+  <%- include('partials/errors') %>
+  <form class="stack edit-site-form" method="post" action="/sites/<%= site.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Name
+      <input type="text" name="name" value="<%= form.name %>" maxlength="100" required>
+    </label>
+    <label>Hostname
+      <input type="text" name="hostname" value="<%= form.hostname %>" required>
+    </label>
+    <p class="hint">Changing the hostname clears its current result and checks it again.</p>
+    <p class="actions"><button type="submit">Save</button> <a href="/sites">Cancel</a></p>
+  </form>
+</section>
+<%- include('partials/layout-bottom') %>

@@ -23,6 +23,7 @@ import { verifyRouter } from "./routes/verify.ts";
 import { sitesRouter } from "./routes/sites.ts";
 import { resultsRouter } from "./routes/results.ts";
 import type { SystemMailer } from "./mail/system.ts";
+import type { ScanQueue } from "./scan/queue.ts";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -39,6 +40,7 @@ export const PRE_AUTH_PATHS: ReadonlySet<string> = new Set([
 export interface AppDeps {
   sessionStore: session.Store;
   mailer: SystemMailer;
+  queue: ScanQueue;
 }
 
 export interface RouteContext {

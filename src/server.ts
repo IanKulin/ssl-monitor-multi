@@ -13,6 +13,7 @@ import {
 } from "./db.ts";
 import { createApp } from "./app.ts";
 import { createSystemMailer } from "./mail/system.ts";
+import { noopQueue } from "./scan/queue.ts";
 
 function closeDbsSafely(): void {
   try {
@@ -73,7 +74,7 @@ const housekeepingTimer = setInterval(
 
 const sessionStore = new SqliteSessionStore(SESSION_MAX_AGE_MS);
 const mailer = createSystemMailer(config);
-const app = createApp(config, { sessionStore, mailer });
+const app = createApp(config, { sessionStore, mailer, queue: noopQueue });
 
 const server = app.listen(config.port, () => {
   logger.info(`Listening on port ${config.port}`);

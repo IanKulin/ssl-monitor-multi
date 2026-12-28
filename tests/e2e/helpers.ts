@@ -89,3 +89,20 @@ export async function login(
   await form.getByLabel("Password").fill(password);
   await form.locator('button[type="submit"]').click();
 }
+
+// A hostname that passes §9.1 but never resolves (RFC 6761 .invalid).
+export function uniqueHost(prefix = "site"): string {
+  return `${prefix}-${randomBytes(4).toString("hex")}.example.invalid`;
+}
+
+export async function addSite(
+  page: import("@playwright/test").Page,
+  name: string,
+  hostname: string,
+): Promise<void> {
+  await page.goto("/sites");
+  const form = page.locator("form.add-site-form");
+  await form.getByLabel("Name", { exact: true }).fill(name);
+  await form.getByLabel("Hostname").fill(hostname);
+  await form.locator('button[type="submit"]').click();
+}

@@ -24,6 +24,7 @@ export const USERS = {
   deleteme: u("deleteme"),
   revoke1: u("revoke1"),
   revoke2: u("revoke2"),
+  limited: u("limited", { maxSites: 2 }),
 };
 
 export const MAIN_SEED: SeedFixtures = {

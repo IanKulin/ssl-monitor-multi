@@ -1,4 +1,47 @@
 <%- include('partials/layout-top') %>
 <h1>Sites</h1>
-<p class="muted">Site management is coming soon.</p>
+<p class="site-usage"><%= used %> of <%= limit %> sites used</p>
+
+<section class="card">
+  <h2>Add a site</h2>
+  <%- include('partials/errors') %>
+  <form class="stack add-site-form" method="post" action="/sites">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Name
+      <input type="text" name="name" value="<%= form.name %>" maxlength="100" required>
+    </label>
+    <label>Hostname
+      <input type="text" name="hostname" value="<%= form.hostname %>" placeholder="example.com" required>
+    </label>
+    <button type="submit">Add site</button>
+  </form>
+</section>
+
+<% if (sites.length === 0) { %>
+  <p class="muted">No sites yet.</p>
+<% } else { %>
+<div class="table-wrap">
+<table class="sites-table">
+  <thead><tr><th>Name</th><th>Hostname</th><th>State</th><th>Added</th><th>Actions</th></tr></thead>
+  <tbody>
+  <% for (const s of sites) { %>
+    <tr data-hostname="<%= s.hostname %>">
+      <td class="site-name"><%= s.name %></td>
+      <td><%= s.hostname %></td>
+      <td class="site-state"><%= s.enabled ? 'Enabled' : 'Disabled' %></td>
+      <td><%= s.created_at.slice(0, 10) %></td>
+      <td class="actions">
+        <a href="/sites/<%= s.id %>/edit">Edit</a>
+        <form class="inline-form toggle-form" method="post" action="/sites/<%= s.id %>/toggle">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="link-button"><%= s.enabled ? 'Disable' : 'Enable' %></button>
+        </form>
+        <a href="/sites/<%= s.id %>/delete">Delete</a>
+      </td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+<% } %>
 <%- include('partials/layout-bottom') %>
