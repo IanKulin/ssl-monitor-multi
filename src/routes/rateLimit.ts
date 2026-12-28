@@ -1,4 +1,4 @@
-import { rateLimit, type Options } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit, type Options } from "express-rate-limit";
 import type { Request } from "express";
 import type { Config } from "../config.ts";
 
@@ -25,7 +25,9 @@ export function makeLimiterFactory(config: Config): LimiterFactory {
 }
 
 export const byUser = (req: Request): string =>
-  req.session?.userId ?? req.ip ?? "unknown";
+  req.session?.userId
+    ? `user:${req.session.userId}`
+    : ipKeyGenerator(req.ip ?? "unknown");
 
 export const byEmail = (req: Request): string =>
   `email:${String(req.body?.email ?? "")

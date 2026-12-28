@@ -1,0 +1,11 @@
+<%- include('partials/layout-top') %>
+<section class="card narrow">
+  <h1>Confirm your email</h1>
+  <p>Confirm the account for <strong><%= email %></strong>.</p>
+  <form class="confirm-form" method="post" action="/verify">
+    <input type="hidden" name="_csrf_pre" value="<%= csrfToken %>">
+    <input type="hidden" name="token" value="<%= token %>">
+    <button type="submit">Confirm</button>
+  </form>
+</section>
+<%- include('partials/layout-bottom') %>

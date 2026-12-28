@@ -1,0 +1,24 @@
+<%- include('partials/layout-top') %>
+<section class="card narrow">
+  <h1>Check your email</h1>
+  <% if (error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
+  <% if (notice) { %><div class="flash flash-info" role="status"><%= notice %></div><% } %>
+  <p>We've sent a 6-digit code and a confirmation link to <% if (email) { %><strong><%= email %></strong><% } else { %>your email address<% } %>. Enter the code below, or open the link.</p>
+  <p class="hint">If you already have an account, we've emailed you instead.</p>
+  <form class="stack verify-form" method="post" action="/verify">
+    <input type="hidden" name="_csrf_pre" value="<%= csrfToken %>">
+    <label>Email
+      <input type="email" name="email" value="<%= email %>" autocomplete="email" required>
+    </label>
+    <label>Code
+      <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" required>
+    </label>
+    <button type="submit">Confirm</button>
+  </form>
+  <form class="resend-form" method="post" action="/verify/resend">
+    <input type="hidden" name="_csrf_pre" value="<%= csrfToken %>">
+    <input type="hidden" name="email" value="<%= email %>">
+    <p class="muted">Didn't get it? <button type="submit" class="link-button">Send a new code</button></p>
+  </form>
+</section>
+<%- include('partials/layout-bottom') %>

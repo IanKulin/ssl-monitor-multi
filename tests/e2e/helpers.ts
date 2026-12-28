@@ -51,3 +51,28 @@ export async function startApp(
   );
   return { baseURL, dbDir, stop: () => stopPid(pid) };
 }
+
+export function uniqueEmail(prefix = "user"): string {
+  return `${prefix}-${randomBytes(4).toString("hex")}@example.test`;
+}
+
+export function extractCode(text: string): string {
+  const m = /verification code is: (\d{6})/.exec(text);
+  if (!m) throw new Error("No code in email");
+  return m[1];
+}
+
+export function extractLink(text: string, pathPrefix: string): string {
+  const m = new RegExp(
+    `(https?://\\S+${pathPrefix.replace(/[?/]/g, "\\$&")}\\?token=[0-9a-f]+)`,
+  ).exec(text);
+  if (!m) throw new Error(`No ${pathPrefix} link in email`);
+  return m[1];
+}
+
+// Pulls a hidden CSRF field out of a rendered page.
+export function hiddenField(html: string, name: string): string {
+  const m = new RegExp(`name="${name}" value="([^"]*)"`).exec(html);
+  if (!m) throw new Error(`No ${name} field`);
+  return m[1];
+}

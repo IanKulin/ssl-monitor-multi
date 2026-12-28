@@ -16,6 +16,10 @@ import { makeLimiterFactory } from "./routes/rateLimit.ts";
 import { healthRouter } from "./routes/health.ts";
 import { publicRouter } from "./routes/public.ts";
 import { errorHandler } from "./middleware/errorHandler.ts";
+import { registerRouter } from "./routes/register.ts";
+import { verifyRouter } from "./routes/verify.ts";
+import { sitesRouter } from "./routes/sites.ts";
+import { resultsRouter } from "./routes/results.ts";
 import type { SystemMailer } from "./mail/system.ts";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -116,6 +120,10 @@ export function createApp(config: Config, deps: AppDeps): express.Express {
   };
   app.use(healthRouter(ctx.limiter));
   app.use(publicRouter());
+  app.use(registerRouter(ctx));
+  app.use(verifyRouter(ctx));
+  app.use(resultsRouter(ctx));
+  app.use(sitesRouter(ctx));
 
   app.use((_req, _res, next) => {
     next(Object.assign(new Error("Not found"), { status: 404 }));

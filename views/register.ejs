@@ -1,0 +1,21 @@
+<%- include('partials/layout-top') %>
+<section class="card narrow">
+  <h1>Create an account</h1>
+  <%- include('partials/errors') %>
+  <form class="stack register-form" method="post" action="/register" novalidate>
+    <input type="hidden" name="_csrf_pre" value="<%= csrfToken %>">
+    <label>Email
+      <input type="email" name="email" value="<%= email %>" autocomplete="email" required maxlength="254">
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="new-password" required minlength="10" aria-describedby="password-hint">
+    </label>
+    <span class="hint" id="password-hint">10 to 72 characters.</span>
+    <label>Confirm password
+      <input type="password" name="password_confirm" autocomplete="new-password" required>
+    </label>
+    <button type="submit">Register</button>
+  </form>
+  <p class="muted">Already registered? <a href="/login">Log in</a>.</p>
+</section>
+<%- include('partials/layout-bottom') %>
