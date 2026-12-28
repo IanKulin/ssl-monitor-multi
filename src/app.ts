@@ -16,6 +16,7 @@ import { makeLimiterFactory } from "./routes/rateLimit.ts";
 import { healthRouter } from "./routes/health.ts";
 import { publicRouter } from "./routes/public.ts";
 import { errorHandler } from "./middleware/errorHandler.ts";
+import type { SystemMailer } from "./mail/system.ts";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -31,6 +32,7 @@ export const PRE_AUTH_PATHS: ReadonlySet<string> = new Set([
 
 export interface AppDeps {
   sessionStore: session.Store;
+  mailer: SystemMailer;
 }
 
 export interface RouteContext {

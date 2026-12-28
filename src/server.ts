@@ -12,6 +12,7 @@ import {
   runHousekeeping,
 } from "./db.ts";
 import { createApp } from "./app.ts";
+import { createSystemMailer } from "./mail/system.ts";
 
 function closeDbsSafely(): void {
   try {
@@ -71,7 +72,8 @@ const housekeepingTimer = setInterval(
 ).unref();
 
 const sessionStore = new SqliteSessionStore(SESSION_MAX_AGE_MS);
-const app = createApp(config, { sessionStore });
+const mailer = createSystemMailer(config);
+const app = createApp(config, { sessionStore, mailer });
 
 const server = app.listen(config.port, () => {
   logger.info(`Listening on port ${config.port}`);
@@ -103,7 +105,8 @@ function shutdown(signal: string): void {
     process.exit(1);
   }, SHUTDOWN_TIMEOUT_MS).unref();
 
-  server.close(() => {
+  server.close(async () => {
+    await mailer.idle();
     closeDbs();
     logger.info("Shutdown complete");
     process.exit(0);

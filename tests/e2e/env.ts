@@ -8,6 +8,8 @@ export const STATE_FILE = path.join(TEST_DATA_DIR, "state.json");
 
 export const APP_PORT = 3100;
 export const BASE_URL = `http://127.0.0.1:${APP_PORT}`;
+export const POSTMARK_PORT = 3101;
+export const POSTMARK_URL = `http://127.0.0.1:${POSTMARK_PORT}`;
 
 // Fixed, test-only secrets.
 export const TEST_SECRETS = {
