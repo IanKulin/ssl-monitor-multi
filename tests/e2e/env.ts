@@ -10,6 +10,11 @@ export const APP_PORT = 3100;
 export const BASE_URL = `http://127.0.0.1:${APP_PORT}`;
 export const POSTMARK_PORT = 3101;
 export const POSTMARK_URL = `http://127.0.0.1:${POSTMARK_PORT}`;
+export const NTFY_CONTROL_PORT = 3102;
+export const NTFY_HTTPS_PORT = 3103;
+export const NTFY_HOST = "ntfy.test-fixture.example";
+export const NTFY_BASE = `https://${NTFY_HOST}:${NTFY_HTTPS_PORT}`;
+export const NTFY_CONTROL_URL = `http://127.0.0.1:${NTFY_CONTROL_PORT}`;
 
 // Fixed, test-only secrets.
 export const TEST_SECRETS = {

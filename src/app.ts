@@ -24,6 +24,9 @@ import { sitesRouter } from "./routes/sites.ts";
 import { resultsRouter } from "./routes/results.ts";
 import type { SystemMailer } from "./mail/system.ts";
 import type { ScanQueue } from "./scan/queue.ts";
+import type { Notifier } from "./notify/process.ts";
+import { settingsRouter } from "./routes/settings.ts";
+import { statusRouter } from "./routes/status.ts";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -41,6 +44,7 @@ export interface AppDeps {
   sessionStore: session.Store;
   mailer: SystemMailer;
   queue: ScanQueue;
+  notifier: Notifier;
 }
 
 export interface RouteContext {
@@ -131,6 +135,8 @@ export function createApp(config: Config, deps: AppDeps): express.Express {
   app.use(accountRouter(ctx));
   app.use(resultsRouter(ctx));
   app.use(sitesRouter(ctx));
+  app.use(settingsRouter(ctx));
+  app.use(statusRouter(ctx));
 
   app.use((_req, _res, next) => {
     next(Object.assign(new Error("Not found"), { status: 404 }));

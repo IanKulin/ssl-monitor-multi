@@ -4,6 +4,9 @@ import { spawnApp } from "./appProcess.ts";
 import {
   APP_PORT,
   POSTMARK_PORT,
+  NTFY_CONTROL_PORT,
+  NTFY_HOST,
+  NTFY_HTTPS_PORT,
   ROOT,
   STATE_FILE,
   TEST_DATA_DIR,
@@ -11,6 +14,7 @@ import {
 } from "./env.ts";
 import { startPostmarkStub } from "./stubs/postmark.ts";
 import { startTlsFixtures } from "../helpers/tlsFixtures.ts";
+import { startNtfyStub } from "./stubs/ntfy.ts";
 import { MAIN_SEED } from "./fixtures.ts";
 import { seedDb } from "./seed.ts";
 
@@ -25,7 +29,11 @@ export default async function globalSetup(): Promise<void> {
   const tlsFixtures = await startTlsFixtures(
     path.join(ROOT, "tests", "fixtures", "tls"),
   );
-  process.env.TEST_HOST_MAP = JSON.stringify(tlsFixtures.hostMap);
+  await startNtfyStub(tlsFixtures.dir, NTFY_HTTPS_PORT, NTFY_CONTROL_PORT);
+  process.env.TEST_HOST_MAP = JSON.stringify({
+    ...tlsFixtures.hostMap,
+    [NTFY_HOST]: `127.0.0.1:${NTFY_HTTPS_PORT}`,
+  });
   process.env.NODE_EXTRA_CA_CERTS = tlsFixtures.caPath;
 
   // 3. seed

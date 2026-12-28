@@ -42,7 +42,7 @@ export async function startTlsFixtures(
   const servers: Server[] = [];
   const sockets = new Set<Socket>();
   const hostMap: Record<string, string> = {};
-  for (const f of FIXTURES) {
+  for (const f of FIXTURES.filter((x) => x.serve !== false)) {
     const server = tls.createServer({
       key: readFileSync(path.join(dir, `${f.name}.key`)),
       cert: readFileSync(path.join(dir, `${f.name}.crt`)),

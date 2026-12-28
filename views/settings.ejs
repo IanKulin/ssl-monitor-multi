@@ -1,0 +1,109 @@
+<%- include('partials/layout-top') %>
+<h1>Settings</h1>
+
+<section class="card narrow">
+  <h2>Thresholds</h2>
+  <%- include('partials/errors', { errors: errors.thresholds }) %>
+  <form class="stack thresholds-form" method="post" action="/settings/thresholds" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Warning when fewer than this many days are left
+      <input type="number" name="warning_days" min="1" max="365" value="<%= settings.warning_days %>" required>
+    </label>
+    <label>Critical when fewer than this many days are left
+      <input type="number" name="critical_days" min="1" max="365" value="<%= settings.critical_days %>" required>
+    </label>
+    <button type="submit">Save thresholds</button>
+  </form>
+</section>
+
+<section class="card narrow">
+  <h2>Email alerts</h2>
+  <%- include('partials/errors', { errors: errors.email }) %>
+  <% if (postmark.corrupt) { %><div class="flash flash-error reenter-token" role="alert">Your saved Postmark token couldn't be read. Please re-enter it.</div><% } %>
+  <% if (!postmark.configured) { %><p class="hint email-explainer">Email alerts need your own Postmark server token. Alerts are always sent to <strong><%= user.email %></strong>.</p><% } %>
+  <form class="stack email-form" method="post" action="/settings/email">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="inline"><input type="checkbox" name="email_on_warning"<% if (settings.email_on_warning) { %> checked<% } %><% if (!postmark.configured) { %> disabled<% } %>> Email on warning</label>
+    <label class="inline"><input type="checkbox" name="email_on_critical"<% if (settings.email_on_critical) { %> checked<% } %><% if (!postmark.configured) { %> disabled<% } %>> Email on critical</label>
+    <% if (postmark.configured) { %>
+      <p class="token-status">Postmark token configured, ending <code>…<%= postmark.suffix %></code></p>
+    <% } %>
+    <label><%= postmark.configured ? 'Replace Postmark server token' : 'Postmark server token' %>
+      <input type="password" name="postmark_token" autocomplete="off" value="">
+    </label>
+    <% if (postmark.configured) { %>
+      <label class="inline"><input type="checkbox" name="remove_token"> Remove token</label>
+    <% } %>
+    <label>From address
+      <input type="email" name="postmark_from" value="<%= settings.postmark_from ?? '' %>">
+    </label>
+    <label>Message stream
+      <input type="text" name="postmark_stream" value="<%= settings.postmark_stream ?? '' %>" placeholder="outbound">
+    </label>
+    <button type="submit">Save email settings</button>
+  </form>
+  <form class="test-email-form" method="post" action="/settings/test-email">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="secondary"<% if (!postmark.configured) { %> disabled<% } %>>Send test email</button>
+  </form>
+</section>
+
+<section class="card narrow">
+  <h2>ntfy alerts</h2>
+  <%- include('partials/errors', { errors: errors.ntfy }) %>
+  <% if (ntfy.corrupt) { %><div class="flash flash-error reenter-ntfy" role="alert">Your saved ntfy URL couldn't be read. Please re-enter it.</div><% } %>
+  <form class="stack ntfy-form" method="post" action="/settings/ntfy">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="inline"><input type="checkbox" name="ntfy_on_warning"<% if (settings.ntfy_on_warning) { %> checked<% } %><% if (!ntfy.configured) { %> disabled<% } %>> ntfy on warning</label>
+    <label class="inline"><input type="checkbox" name="ntfy_on_critical"<% if (settings.ntfy_on_critical) { %> checked<% } %><% if (!ntfy.configured) { %> disabled<% } %>> ntfy on critical</label>
+    <% if (ntfy.configured) { %>
+      <p class="ntfy-status">ntfy URL configured, ending <code>…<%= ntfy.suffix %></code></p>
+    <% } %>
+    <label><%= ntfy.configured ? 'Replace ntfy topic URL' : 'ntfy topic URL' %>
+      <input type="password" name="ntfy_url" autocomplete="off" value="" placeholder="https://ntfy.sh/your-topic">
+    </label>
+    <% if (ntfy.configured) { %>
+      <label class="inline"><input type="checkbox" name="remove_ntfy"> Remove URL</label>
+    <% } %>
+    <button type="submit">Save ntfy settings</button>
+  </form>
+  <form class="test-ntfy-form" method="post" action="/settings/test-ntfy">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="secondary"<% if (!ntfy.configured) { %> disabled<% } %>>Send test notification</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Status URL</h2>
+  <p>Point an uptime monitor at this URL. It returns <code>okay</code>, <code>warning</code> or <code>critical</code> as plain text.</p>
+  <p><code class="status-url"><%= statusUrl %></code></p>
+  <form class="status-token-form" method="post" action="/settings/status-token">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="secondary">Regenerate</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Recent deliveries</h2>
+  <% if (deliveries.length === 0) { %>
+    <p class="muted">No notifications sent yet.</p>
+  <% } else { %>
+  <div class="table-wrap">
+  <table class="deliveries-table">
+    <thead><tr><th>When</th><th>Site</th><th>Channel</th><th>Status</th><th>Result</th></tr></thead>
+    <tbody>
+    <% for (const d of deliveries) { %>
+      <tr class="delivery" data-status="<%= d.status %>" data-channel="<%= d.channel %>" data-ok="<%= d.ok %>">
+        <td><%= d.when %></td>
+        <td><%= d.site_name ?? '—' %></td>
+        <td><%= d.channel %></td>
+        <td><%= d.status %></td>
+        <td><%= d.ok ? 'Delivered' : 'Failed' %><% if (d.detail) { %> (<%= d.detail %>)<% } %></td>
+      </tr>
+    <% } %>
+    </tbody>
+  </table>
+  </div>
+  <% } %>
+</section>
+<%- include('partials/layout-bottom') %>

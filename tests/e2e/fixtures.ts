@@ -29,6 +29,13 @@ export const USERS = {
   res2: u("res2"),
   res3: u("res3"),
   res4: u("res4"),
+  alert1: u("alert1"),
+  alert2: u("alert2"),
+  set1: u("set1"),
+  set2: u("set2"),
+  set3: u("set3"),
+  status1: u("status1"),
+  statusOff: u("status-off", { disabled: true, statusToken: "d".repeat(64) }),
 };
 
 export const MAIN_SEED: SeedFixtures = {

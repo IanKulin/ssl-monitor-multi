@@ -12,6 +12,7 @@ export interface FixtureSpec {
   signer: "ca" | "self";
   key: "rsa" | "ec";
   san?: string; // defaults to <name>.test-fixture.example
+  serve?: boolean; // false: used by a stub (e.g. ntfy) rather than the fixture servers
 }
 
 export const FIXTURES: FixtureSpec[] = [
@@ -27,6 +28,7 @@ export const FIXTURES: FixtureSpec[] = [
     key: "rsa",
     san: `other.${FIXTURE_DOMAIN}`,
   },
+  { name: "ntfy", days: 91, signer: "ca", key: "rsa", serve: false },
 ];
 
 export const hostFor = (name: string) => `${name}.${FIXTURE_DOMAIN}`;

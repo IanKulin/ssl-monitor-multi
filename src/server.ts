@@ -16,6 +16,7 @@ import { createSystemMailer } from "./mail/system.ts";
 import { WorkQueue } from "./scan/queue.ts";
 import { Scheduler } from "./scan/scheduler.ts";
 import { checkCertificate } from "./scan/checkCertificate.ts";
+import { createNotifier } from "./notify/process.ts";
 
 function closeDbsSafely(): void {
   try {
@@ -76,18 +77,17 @@ const housekeepingTimer = setInterval(
 
 const sessionStore = new SqliteSessionStore(SESSION_MAX_AGE_MS);
 const mailer = createSystemMailer(config);
+const notifier = createNotifier(config);
 const queue = new WorkQueue({
   concurrency: config.scanConcurrency,
   checkFn: (hostname) => checkCertificate(hostname, { safe: config }),
-  // Replaced by real notification processing in Stage 10.
-  processNotifications: (userId) =>
-    logger.debug(`processNotifications(${userId})`),
+  processNotifications: (userId) => notifier.process(userId),
 });
 const scheduler = new Scheduler({
   queue,
   intervalHours: config.scanIntervalHours,
 });
-const app = createApp(config, { sessionStore, mailer, queue });
+const app = createApp(config, { sessionStore, mailer, queue, notifier });
 
 const server = app.listen(config.port, () => {
   logger.info(`Listening on port ${config.port}`);

@@ -106,3 +106,61 @@ export async function addSite(
   await form.getByLabel("Hostname").fill(hostname);
   await form.locator('button[type="submit"]').click();
 }
+
+export async function saveEmailSettings(
+  page: import("@playwright/test").Page,
+  o: {
+    token?: string;
+    from?: string;
+    warning?: boolean;
+    critical?: boolean;
+    remove?: boolean;
+  },
+): Promise<void> {
+  await page.goto("/settings");
+  const f = page.locator("form.email-form");
+  if (o.token !== undefined)
+    await f.locator('input[name="postmark_token"]').fill(o.token);
+  if (o.from !== undefined)
+    await f.locator('input[name="postmark_from"]').fill(o.from);
+  for (const [name, val] of [
+    ["email_on_warning", o.warning],
+    ["email_on_critical", o.critical],
+  ] as const) {
+    const box = f.locator(`input[name="${name}"]`);
+    if (val !== undefined && (await box.isEnabled())) await box.setChecked(val);
+  }
+  if (o.remove) await f.locator('input[name="remove_token"]').check();
+  await f.locator('button[type="submit"]').click();
+}
+
+export async function saveNtfySettings(
+  page: import("@playwright/test").Page,
+  o: { url?: string; warning?: boolean; critical?: boolean; remove?: boolean },
+): Promise<void> {
+  await page.goto("/settings");
+  const f = page.locator("form.ntfy-form");
+  if (o.url !== undefined)
+    await f.locator('input[name="ntfy_url"]').fill(o.url);
+  for (const [name, val] of [
+    ["ntfy_on_warning", o.warning],
+    ["ntfy_on_critical", o.critical],
+  ] as const) {
+    const box = f.locator(`input[name="${name}"]`);
+    if (val !== undefined && (await box.isEnabled())) await box.setChecked(val);
+  }
+  if (o.remove) await f.locator('input[name="remove_ntfy"]').check();
+  await f.locator('button[type="submit"]').click();
+}
+
+export async function saveThresholds(
+  page: import("@playwright/test").Page,
+  warning: number,
+  critical: number,
+): Promise<void> {
+  await page.goto("/settings");
+  const f = page.locator("form.thresholds-form");
+  await f.locator('input[name="warning_days"]').fill(String(warning));
+  await f.locator('input[name="critical_days"]').fill(String(critical));
+  await f.locator('button[type="submit"]').click();
+}
