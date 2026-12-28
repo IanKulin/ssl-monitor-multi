@@ -1,0 +1,16 @@
+<%- include('partials/layout-top') %>
+<section class="hero">
+  <h1>Know before your certificates expire</h1>
+  <p>SSL Monitor checks the TLS certificates of the sites you care about every day and alerts you by email or ntfy when one moves into a warning or critical state, or stops validating.</p>
+  <ul class="features">
+    <li>Expiry, key type and chain validation for each hostname</li>
+    <li>Your own warning and critical thresholds</li>
+    <li>Alerts only when something changes</li>
+    <li>A plain-text status URL for your uptime monitor</li>
+  </ul>
+  <p class="actions">
+    <% if (registrationOpen) { %><a class="button" href="/register">Register</a><% } %>
+    <a class="button secondary" href="/login">Log in</a>
+  </p>
+</section>
+<%- include('partials/layout-bottom') %>

@@ -1,0 +1,7 @@
+<%- include('partials/layout-top', { title: 'Error ' + status }) %>
+<section class="card">
+  <h1><%= status === 404 ? 'Not found' : status === 403 ? 'Forbidden' : status === 429 ? 'Slow down' : 'Error' %></h1>
+  <pre class="error-message"><%= message %></pre>
+  <p><a href="/">Back to the start</a></p>
+</section>
+<%- include('partials/layout-bottom') %>

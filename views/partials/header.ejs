@@ -1,0 +1,21 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">SSL Monitor</a>
+    <nav aria-label="Main">
+      <% if (user) { %>
+        <a href="/results"<% if (currentPath === '/results') { %> aria-current="page"<% } %>>Results</a>
+        <a href="/sites"<% if (currentPath.startsWith('/sites')) { %> aria-current="page"<% } %>>Sites</a>
+        <a href="/settings"<% if (currentPath === '/settings') { %> aria-current="page"<% } %>>Settings</a>
+        <a href="/account"<% if (currentPath === '/account') { %> aria-current="page"<% } %>>Account</a>
+        <% if (isAdmin) { %><a href="/admin"<% if (currentPath.startsWith('/admin')) { %> aria-current="page"<% } %>>Admin</a><% } %>
+        <form class="logout-form" method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="link-button">Log out</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Log in</a>
+        <% if (registrationOpen) { %><a href="/register">Register</a><% } %>
+      <% } %>
+    </nav>
+  </div>
+</header>
