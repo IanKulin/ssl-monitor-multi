@@ -133,13 +133,11 @@ export function sitesRouter({ config, deps, limiter }: RouteContext): Router {
     const site = res.locals.site as Site;
     const { name, hostname, errors } = validateSite(req.body);
     const renderEdit = (errs: string[]) =>
-      res
-        .status(400)
-        .render("site-edit", {
-          title: "Edit site",
-          errors: errs,
-          form: { name, hostname },
-        });
+      res.status(400).render("site-edit", {
+        title: "Edit site",
+        errors: errs,
+        form: { name, hostname },
+      });
     if (errors.length > 0) return renderEdit(errors);
     let repointed: boolean;
     try {
