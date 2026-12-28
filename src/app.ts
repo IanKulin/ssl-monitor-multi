@@ -11,12 +11,14 @@ import { fileURLToPath } from "node:url";
 import type { Config } from "./config.ts";
 import { SESSION_MAX_AGE_MS } from "./constants.ts";
 import { flash } from "./middleware/flash.ts";
-import { locals } from "./middleware/locals.ts";
+import { baseLocals, locals } from "./middleware/locals.ts";
 import { makeLimiterFactory } from "./routes/rateLimit.ts";
 import { healthRouter } from "./routes/health.ts";
 import { publicRouter } from "./routes/public.ts";
 import { errorHandler } from "./middleware/errorHandler.ts";
 import { registerRouter } from "./routes/register.ts";
+import { authRouter } from "./routes/auth.ts";
+import { accountRouter } from "./routes/account.ts";
 import { verifyRouter } from "./routes/verify.ts";
 import { sitesRouter } from "./routes/sites.ts";
 import { resultsRouter } from "./routes/results.ts";
@@ -56,6 +58,7 @@ export function createApp(config: Config, deps: AppDeps): express.Express {
   if (config.nodeEnv !== "development") app.enable("view cache");
 
   app.use(helmet());
+  app.use(baseLocals(config));
 
   // Stylesheet with a content-hash URL and immutable caching, before static.
   const stylePath = path.join(ROOT, "public", "css", "style.css");
@@ -122,6 +125,8 @@ export function createApp(config: Config, deps: AppDeps): express.Express {
   app.use(publicRouter());
   app.use(registerRouter(ctx));
   app.use(verifyRouter(ctx));
+  app.use(authRouter(ctx));
+  app.use(accountRouter(ctx));
   app.use(resultsRouter(ctx));
   app.use(sitesRouter(ctx));
 

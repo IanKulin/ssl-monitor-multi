@@ -1,0 +1,43 @@
+<%- include('partials/layout-top', { title: 'Account' }) %>
+<h1>Account</h1>
+<section class="card">
+  <dl>
+    <dt>Email</dt><dd class="account-email"><%= user.email %></dd>
+    <dt>Created</dt><dd><%= user.created_at.slice(0, 10) %></dd>
+  </dl>
+</section>
+
+<section class="card narrow">
+  <h2>Change password</h2>
+  <%- include('partials/errors', { errors: passwordErrors }) %>
+  <form class="stack password-form" method="post" action="/account/password">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Current password
+      <input type="password" name="current_password" autocomplete="current-password" required>
+    </label>
+    <label>New password
+      <input type="password" name="password" autocomplete="new-password" required minlength="10">
+    </label>
+    <label>Confirm new password
+      <input type="password" name="password_confirm" autocomplete="new-password" required>
+    </label>
+    <button type="submit">Change password</button>
+  </form>
+</section>
+
+<section class="card narrow">
+  <h2>Delete account</h2>
+  <p>This permanently deletes your account, sites, settings and results. It can't be undone.</p>
+  <%- include('partials/errors', { errors: deleteErrors }) %>
+  <form class="stack delete-account-form" method="post" action="/account/delete">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Current password
+      <input type="password" name="current_password" autocomplete="current-password" required>
+    </label>
+    <label>Type DELETE to confirm
+      <input type="text" name="confirm" autocomplete="off" required>
+    </label>
+    <button type="submit" class="danger">Delete my account</button>
+  </form>
+</section>
+<%- include('partials/layout-bottom') %>

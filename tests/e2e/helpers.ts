@@ -76,3 +76,16 @@ export function hiddenField(html: string, name: string): string {
   if (!m) throw new Error(`No ${name} field`);
   return m[1];
 }
+
+export async function login(
+  page: import("@playwright/test").Page,
+  email: string,
+  password: string,
+  baseURL = "",
+): Promise<void> {
+  await page.goto(`${baseURL}/login`);
+  const form = page.locator("form.login-form");
+  await form.getByLabel("Email").fill(email);
+  await form.getByLabel("Password").fill(password);
+  await form.locator('button[type="submit"]').click();
+}
