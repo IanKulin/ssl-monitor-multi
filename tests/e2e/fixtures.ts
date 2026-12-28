@@ -35,6 +35,9 @@ export const USERS = {
   set2: u("set2"),
   set3: u("set3"),
   status1: u("status1"),
+  adminC1: u("admin-c1", { statusToken: "c".repeat(64) }),
+  adminC2: u("admin-c2"),
+  adminC3: u("admin-c3"),
   statusOff: u("status-off", { disabled: true, statusToken: "d".repeat(64) }),
 };
 

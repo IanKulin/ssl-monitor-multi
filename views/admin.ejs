@@ -1,0 +1,52 @@
+<%- include('partials/layout-top') %>
+<h1>Admin</h1>
+<section class="card">
+  <h2>Summary</h2>
+  <dl class="summary">
+    <dt>Users</dt><dd data-summary="users"><%= summary.users %></dd>
+    <dt>Pending registrations</dt><dd data-summary="pending"><%= summary.pending %></dd>
+    <dt>Sites</dt><dd data-summary="sites"><%= summary.sites %></dd>
+    <dt>Last scheduler tick</dt><dd data-summary="tick"><%= summary.lastTick %></dd>
+    <dt>Queue depth</dt><dd data-summary="queue"><%= summary.queueDepth %></dd>
+  </dl>
+</section>
+
+<div class="table-wrap">
+<table class="admin-users">
+  <thead>
+    <tr><th>Email</th><th>Created</th><th>Last login</th><th>Sites</th><th>Max sites</th><th>State</th><th>Last scan</th><th>Failed deliveries (7 days)</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+  <% for (const u of users) { %>
+    <tr data-email="<%= u.email %>">
+      <td><%= u.email %></td>
+      <td><%= u.created %></td>
+      <td><%= u.lastLogin %></td>
+      <td class="site-count"><%= u.site_count %></td>
+      <td>
+        <form class="inline-form max-sites-form" method="post" action="/admin/users/<%= u.id %>/max-sites">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="number" name="max_sites" min="1" value="<%= u.max_sites ?? '' %>" placeholder="<%= defaultMaxSites %>" aria-label="Max sites for <%= u.email %>" style="width:5rem">
+          <button type="submit" class="link-button">Set</button>
+        </form>
+      </td>
+      <td class="state"><%= u.disabled_at ? 'Disabled' : 'Active' %></td>
+      <td><%= u.lastScan %></td>
+      <td class="failed"><%= u.failed_deliveries %></td>
+      <td class="actions">
+        <% if (u.id === selfId) { %>
+          <span class="muted">You</span>
+        <% } else { %>
+          <form class="inline-form toggle-user-form" method="post" action="/admin/users/<%= u.id %>/<%= u.disabled_at ? 'enable' : 'disable' %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="link-button"><%= u.disabled_at ? 'Enable' : 'Disable' %></button>
+          </form>
+          <a href="/admin/users/<%= u.id %>/delete">Delete</a>
+        <% } %>
+      </td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+<%- include('partials/layout-bottom') %>

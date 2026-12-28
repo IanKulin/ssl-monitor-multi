@@ -27,6 +27,7 @@ import type { ScanQueue } from "./scan/queue.ts";
 import type { Notifier } from "./notify/process.ts";
 import { settingsRouter } from "./routes/settings.ts";
 import { statusRouter } from "./routes/status.ts";
+import { adminRouter } from "./routes/admin.ts";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -45,6 +46,7 @@ export interface AppDeps {
   mailer: SystemMailer;
   queue: ScanQueue;
   notifier: Notifier;
+  scheduler: { lastTickAt: Date | null };
 }
 
 export interface RouteContext {
@@ -99,6 +101,13 @@ export function createApp(config: Config, deps: AppDeps): express.Express {
     }),
   );
 
+  // Logged-out visitors to /admin (GET or POST) go to /login, like every other
+  // authenticated page, rather than hitting the CSRF check first.
+  app.use("/admin", (req, res, next) => {
+    if (!req.session.userId) return res.redirect("/login");
+    next();
+  });
+
   const globalCsrf = csrfProtection({
     secret: config.csrfSecret,
     cookie: { secure: config.secureCookie },
@@ -137,6 +146,7 @@ export function createApp(config: Config, deps: AppDeps): express.Express {
   app.use(sitesRouter(ctx));
   app.use(settingsRouter(ctx));
   app.use(statusRouter(ctx));
+  app.use(adminRouter(ctx));
 
   app.use((_req, _res, next) => {
     next(Object.assign(new Error("Not found"), { status: 404 }));

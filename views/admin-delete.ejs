@@ -1,0 +1,11 @@
+<%- include('partials/layout-top') %>
+<section class="card narrow">
+  <h1>Delete user</h1>
+  <p>Permanently delete <strong><%= target.email %></strong> and all their sites, settings and results? No email is sent.</p>
+  <form class="admin-delete-form actions" method="post" action="/admin/users/<%= target.id %>/delete">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="danger">Delete user</button>
+    <a href="/admin">Cancel</a>
+  </form>
+</section>
+<%- include('partials/layout-bottom') %>

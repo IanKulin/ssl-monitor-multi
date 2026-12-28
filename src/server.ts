@@ -87,7 +87,13 @@ const scheduler = new Scheduler({
   queue,
   intervalHours: config.scanIntervalHours,
 });
-const app = createApp(config, { sessionStore, mailer, queue, notifier });
+const app = createApp(config, {
+  sessionStore,
+  mailer,
+  queue,
+  notifier,
+  scheduler,
+});
 
 const server = app.listen(config.port, () => {
   logger.info(`Listening on port ${config.port}`);
