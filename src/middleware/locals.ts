@@ -17,14 +17,9 @@ export function baseLocals(config: Config): RequestHandler {
   };
 }
 
-// small-csrf defines req.csrfToken only on the routes it runs on. On non-GET
-// requests it returns { token } rather than a string; per-session tokens are
-// deterministic, so either form gives the session's token.
+// small-csrf defines req.csrfToken only on the routes it runs on.
 function currentCsrfToken(req: Parameters<RequestHandler>[0]): string | null {
-  if (typeof req.csrfToken !== "function") return null;
-  const t = req.csrfToken() as unknown;
-  if (typeof t === "string") return t;
-  return (t as { token?: string } | null)?.token ?? null;
+  return typeof req.csrfToken === "function" ? req.csrfToken() : null;
 }
 
 // Loads the session's user on every request (§6.1) so a disabled or deleted

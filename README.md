@@ -1,6 +1,6 @@
-# SSL Monitor (multi-tenant)
+# SSL Monitor multi
 
-SSL Monitor watches the TLS certificates of a list of hostnames and alerts the owner by email or [ntfy](https://ntfy.sh) when a certificate moves into a warning or critical state, or stops validating. Anyone can register with an email address; each account has its own sites, settings, results and notification history.
+ssl-monitor-multi watches the TLS certificates of a list of hostnames and alerts the owner by email or [ntfy](https://ntfy.sh) when a certificate moves into a warning or critical state, or stops validating. Anyone can register with an email address; each account has its own sites, settings, results and notification history.
 
 It's a server-rendered Express 5 app on Node 26 (TypeScript via type stripping, no build step), with SQLite for storage. The full behaviour is in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md), and the conventions come from [`docs/SSR_Playbook.md`](docs/SSR_Playbook.md).
 
